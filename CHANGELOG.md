@@ -16,6 +16,12 @@ versioning follows [SemVer](https://semver.org/).
   GHSA-rwrf-2pqf-9j8j and GHSA-84m7-p3x7-pcfv. The lock already pins 2.3.0;
   SECURITY.md documents the minimum SDK version (#96).
 
+### Changed
+
+- Allow `presidio-hardened-x402` 0.15.x (`>=0.14.0,<0.16.0`) and lock 0.15.1,
+  which binds payment offers to the requested URL, fails closed on malformed
+  offers and checks the token contract (#101).
+
 ## [0.4.0] — 2026-11-07
 
 ### Changed

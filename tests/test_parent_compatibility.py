@@ -24,7 +24,7 @@ def test_parent_library_is_within_supported_range():
     bypass. Do not lower this floor.
     """
     parent_version = _minor_tuple(version("presidio-hardened-x402"))
-    assert (0, 14, 0) <= parent_version < (0, 15, 0)
+    assert (0, 14, 0) <= parent_version < (0, 16, 0)
 
 
 def test_parent_symbols_are_importable():
