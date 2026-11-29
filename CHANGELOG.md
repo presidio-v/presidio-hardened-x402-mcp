@@ -6,6 +6,13 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.5.0] — 2026-11-29
+
+Moves to the parent's 0.15 line: the gate-certificate loader now comes from
+`presidio_x402.gate`, and the lock ships `presidio-hardened-x402` 0.15.1.
+
 ### Security
 
 - Removed the three `cryptography` audit waivers (PYSEC-2026-3552/3553/3554):
