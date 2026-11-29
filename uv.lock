@@ -1093,7 +1093,7 @@ crypto = [
 
 [[package]]
 name = "presidio-hardened-x402"
-version = "0.15.0"
+version = "0.15.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1107,9 +1107,9 @@ dependencies = [
     { name = "setuptools" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ed/23/b1a8464b5cdd31e73254b9fb03ac58d781c1a4de3f2b152bda2d54430414/presidio_hardened_x402-0.15.0.tar.gz", hash = "sha256:eaf074cf5fe26f16bc79afe67b52ed31d5a1f49ad447c81d61156bdbfe14fade", size = 630776, upload-time = "2026-11-14T18:50:40.177Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/16/79/b5a9465f560a0b0060b4dd787664d5d5ed02ea0431054ad0d0c1255ec49e/presidio_hardened_x402-0.15.1.tar.gz", hash = "sha256:1845fdc242359308fcd9a6355817020f05661969b661d4ededa725f6a801a304", size = 641245, upload-time = "2026-11-29T17:23:02.71Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/67/0d/40144109c7f7e46a7912e08710eef2d2d9a9791bfe7a8be4e4cb3f49c546/presidio_hardened_x402-0.15.0-py3-none-any.whl", hash = "sha256:7d34fa1d7ee8466d6fa75afb7a409718e136c3474734a91e65629881fea31be4", size = 183850, upload-time = "2026-11-14T18:50:38.608Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/14/4fa7b2a8a0106ddad6137a191325478cde2dbfddee91d56b95f598f76914/presidio_hardened_x402-0.15.1-py3-none-any.whl", hash = "sha256:1a2fc2e9e6e352f5c52d0a36297ce6db1220a4fb84c4e41a9f28b2626645b592", size = 187698, upload-time = "2026-11-29T17:23:01.007Z" },
 ]
 
 [package.optional-dependencies]

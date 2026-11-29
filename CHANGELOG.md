@@ -6,6 +6,16 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Removed the three `cryptography` audit waivers (PYSEC-2026-3552/3553/3554):
+  `presidio-anonymizer` 2.2.366 requires `cryptography>=50`, so fresh installs resolve the
+  fixed line. Audit waivers now live in `audit-exceptions.txt`, which CI reads with an expiry.
+- Raised the `mcp[cli]` floor to `>=2.2.0,<3.0.0` so fresh installs cannot
+  resolve 2.0.x/2.1.x, affected by GHSA-w4fh-qvv9-3v23, GHSA-5h93-6whr-6q8j,
+  GHSA-rwrf-2pqf-9j8j and GHSA-84m7-p3x7-pcfv. The lock already pins 2.3.0;
+  SECURITY.md documents the minimum SDK version (#96).
+
 ### Changed
 
 - **Gate-certificate loader comes from presidio-hardened-x402 0.15.0.** `presidio_x402_mcp.gate`
@@ -14,13 +24,8 @@ versioning follows [SemVer](https://semver.org/).
   ADR-0006 identity), so both packages name a gate from one implementation. The dependency
   moves to `presidio-hardened-x402>=0.15.0,<0.16.0`, and the `[gate]` extra now pulls
   `presidio-hardened-x402[gate]`. `PRESIDIO_X402_MCP_GATE_CERTIFICATE` behaves as before.
-
-### Security
-
-- Raised the `mcp[cli]` floor to `>=2.2.0,<3.0.0` so fresh installs cannot
-  resolve 2.0.x/2.1.x, affected by GHSA-w4fh-qvv9-3v23, GHSA-5h93-6whr-6q8j,
-  GHSA-rwrf-2pqf-9j8j and GHSA-84m7-p3x7-pcfv. The lock already pins 2.3.0;
-  SECURITY.md documents the minimum SDK version (#96).
+- Lock `presidio-hardened-x402` 0.15.1, which binds payment offers to the requested
+  URL, fails closed on malformed offers and checks the token contract (#101).
 
 ## [0.4.0] — 2026-11-07
 
