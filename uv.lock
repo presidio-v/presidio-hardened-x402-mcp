@@ -1113,6 +1113,9 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+gate = [
+    { name = "presidio-hardened-ikigov-assess", extra = ["crypto"] },
+]
 nlp = [
     { name = "spacy" },
 ]
@@ -1142,7 +1145,7 @@ fuzz = [
     { name = "atheris" },
 ]
 gate = [
-    { name = "presidio-hardened-ikigov-assess", extra = ["crypto"] },
+    { name = "presidio-hardened-x402", extra = ["gate"] },
 ]
 nlp = [
     { name = "presidio-hardened-x402", extra = ["nlp"] },
@@ -1157,10 +1160,10 @@ requires-dist = [
     { name = "atheris", marker = "extra == 'fuzz'", specifier = ">=3.0" },
     { name = "httpx", specifier = ">=0.27,<1.0.0" },
     { name = "mcp", extras = ["cli"], specifier = ">=2.2.0,<3.0.0" },
-    { name = "presidio-hardened-ikigov-assess", extras = ["crypto"], marker = "extra == 'gate'", specifier = ">=0.29.0,<1" },
-    { name = "presidio-hardened-x402", specifier = ">=0.14.0,<0.16.0" },
-    { name = "presidio-hardened-x402", extras = ["nlp"], marker = "extra == 'nlp'", specifier = ">=0.14.0,<0.16.0" },
-    { name = "presidio-hardened-x402", extras = ["redis"], marker = "extra == 'redis'", specifier = ">=0.14.0,<0.16.0" },
+    { name = "presidio-hardened-x402", specifier = ">=0.15.0,<0.16.0" },
+    { name = "presidio-hardened-x402", extras = ["gate"], marker = "extra == 'gate'", specifier = ">=0.15.0,<0.16.0" },
+    { name = "presidio-hardened-x402", extras = ["nlp"], marker = "extra == 'nlp'", specifier = ">=0.15.0,<0.16.0" },
+    { name = "presidio-hardened-x402", extras = ["redis"], marker = "extra == 'redis'", specifier = ">=0.15.0,<0.16.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.1.1" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7.1.0" },
     { name = "respx", marker = "extra == 'dev'", specifier = ">=0.23.1" },
