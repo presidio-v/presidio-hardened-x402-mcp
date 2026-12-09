@@ -52,7 +52,7 @@ All optional. Defaults give a zero-config in-process mode with no quota, no netw
 | `PRESIDIO_X402_MCP_MODE` | `regex` (zero-setup) or `nlp` (needs `[nlp]` extra + a spaCy model) | `regex` |
 | `PRESIDIO_X402_MCP_MAX_PER_CALL_USD` | Max USD per single payment (policy gate) | unset → no limit |
 | `PRESIDIO_X402_MCP_DAILY_LIMIT_USD` | Max USD per rolling window (policy gate) | unset → no limit |
-| `PRESIDIO_X402_MCP_PER_ENDPOINT_JSON` | Per-endpoint cap, e.g. `'{"api.foo.com": 5.00}'` | unset |
+| `PRESIDIO_X402_MCP_PER_ENDPOINT_JSON` | Per-endpoint cap, e.g. `'{"https://api.foo.com": 5.00}'`. Keys are http(s) URL prefixes (lower-case host, no userinfo, query or fragment); values are numbers >= 0. Any malformed entry stops the server. | unset |
 | `PRESIDIO_X402_MCP_WINDOW_SECONDS` | Rolling window for the daily limit | `86400` |
 | `PRESIDIO_X402_MCP_AGENT_ID` | Label written into audit records | unset |
 | `PRESIDIO_X402_MCP_REPLAY_TTL` | Fingerprint cache TTL (seconds) | `300` |
