@@ -476,21 +476,23 @@ def _gate_from_env() -> GateParents | None:
 
 
 _GATE: GateParents | None = _gate_from_env()
-_GATE_EXPIRY_LOGGED = False
+# Set once the gate-expiry WARNING has been logged, so a long-running server
+# does not flood the log on every record after expiry. An Event is thread-safe
+# on its own; records are emitted from worker threads.
+_GATE_EXPIRY_WARNED = threading.Event()
 
 
 def _gate_parents() -> list[str]:
     """Parents for the next record: the gate identities while they are in force."""
-    global _GATE_EXPIRY_LOGGED
     gate = _GATE
     if gate is None:
         return []
     parents = gate.current(_utcnow())
     if parents:
         return parents
-    with _ISSUED_LOCK:  # records are emitted from worker threads
-        first = not _GATE_EXPIRY_LOGGED
-        _GATE_EXPIRY_LOGGED = True
+    with _ISSUED_LOCK:  # test-and-set must be atomic so exactly one thread warns
+        first = not _GATE_EXPIRY_WARNED.is_set()
+        _GATE_EXPIRY_WARNED.set()
     if first:
         logger.warning(
             "The configured gate certificate expired at %s; records no longer name it as a "

@@ -24,6 +24,7 @@ import inspect
 import json
 import logging
 import os
+import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -104,7 +105,7 @@ def clean_env(monkeypatch):
     monkeypatch.setattr(srv, "_POLICY", PolicyEngine(PolicyConfig(max_per_call_usd=5.0)))
     monkeypatch.setattr(srv, "_REPLAY", ReplayGuard(ttl=300))
     monkeypatch.setattr(srv, "_GATE", None)
-    monkeypatch.setattr(srv, "_GATE_EXPIRY_LOGGED", False)
+    monkeypatch.setattr(srv, "_GATE_EXPIRY_WARNED", threading.Event())
 
 
 @pytest.fixture
