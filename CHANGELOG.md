@@ -22,9 +22,10 @@ Patch release independent of the parent library; the dependency stays
   with no per-endpoint caps at all. The server now refuses to start
   (`ConfigurationError`) unless the value is a JSON object whose keys are http(s) URL
   prefixes with a non-empty lower-case host and no userinfo, query or fragment, and
-  whose values are finite JSON numbers >= 0; duplicate keys are refused too.
-  **Breaking** for configurations with bare-hostname keys, quoted (string) caps or
-  malformed JSON. Those caps were never enforced; write keys as `https://host[/path]`.
+  whose values are finite numbers >= 0 (a quoted plain decimal such as `"5.00"` is still
+  accepted); duplicate keys are refused too. **Breaking** for configurations with
+  bare-hostname or upper-case-host keys, or malformed JSON. Those caps were never
+  enforced; write keys as `https://host[/path]`.
 
 ### Fixed
 

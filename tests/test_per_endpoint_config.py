@@ -55,10 +55,12 @@ class TestRejected:
         [
             ('{"https://api.foo.com": -1}', "finite and >= 0"),
             ('{"https://api.foo.com": 1e999}', "finite and >= 0"),
-            ('{"https://api.foo.com": "5.00"}', "JSON number"),
-            ('{"https://api.foo.com": true}', "JSON number"),
-            ('{"https://api.foo.com": null}', "JSON number"),
-            ('{"https://api.foo.com": [5]}', "JSON number"),
+            ('{"https://api.foo.com": "nan"}', "must be a number"),
+            ('{"https://api.foo.com": "1e400"}', "must be a number"),
+            ('{"https://api.foo.com": " 5"}', "must be a number"),
+            ('{"https://api.foo.com": true}', "must be a number"),
+            ('{"https://api.foo.com": null}', "must be a number"),
+            ('{"https://api.foo.com": [5]}', "must be a number"),
         ],
     )
     def test_bad_value(self, monkeypatch, raw, match):
@@ -120,3 +122,8 @@ class TestAccepted:
         over = await check_payment_policy(resource_url="https://api.foo.com/y", amount_usd=6.00)
         assert ok == {"allowed": True}
         assert over["allowed"] is False
+
+
+def test_quoted_plain_decimal_cap_is_still_accepted(monkeypatch):
+    """Configs written before 0.5.1 with quoted caps keep working."""
+    assert _load(monkeypatch, '{"https://api.foo.com": "5.00"}') == {"https://api.foo.com": 5.0}

@@ -152,15 +152,22 @@ def _parse_endpoint_prefix(key: str) -> str:
     return key
 
 
+_DECIMAL_CAP = re.compile(r"[0-9]{1,15}(?:\.[0-9]{1,18})?")
+
+
 def _parse_endpoint_cap(key: str, value: object) -> float:
     """Return *value* as a cap in USD, or raise for anything but a finite number >= 0.
 
     bool is an int subclass; ``true`` as a cap of 1.0 is a typo, not a limit.
-    Strings are refused too, so a quoted cap cannot hide a non-number.
+    A quoted cap (``"5.00"``) worked before 0.5.1 and stays accepted, but only
+    as a plain decimal: ``float()`` alone would also take "nan", "1e400" or
+    " 5", and a cap that parses to something else is no cap.
     """
+    if isinstance(value, str) and _DECIMAL_CAP.fullmatch(value):
+        value = float(value)
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ConfigurationError(
-            f"{_PER_ENDPOINT_ENV} cap for {key!r} must be a JSON number; refusing to start"
+            f"{_PER_ENDPOINT_ENV} cap for {key!r} must be a number; refusing to start"
         )
     cap = float(value)
     if not math.isfinite(cap) or cap < 0:
