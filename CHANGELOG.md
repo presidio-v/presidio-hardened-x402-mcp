@@ -8,6 +8,33 @@ versioning follows [SemVer](https://semver.org/).
 
 Nothing yet.
 
+## [0.5.1] — UNRELEASED
+
+Patch release independent of the parent library; the dependency stays
+`presidio-hardened-x402>=0.15.0,<0.16.0`.
+
+### Security
+
+- **`PRESIDIO_X402_MCP_PER_ENDPOINT_JSON` fails closed at startup (#106).** Keys were
+  passed to the parent unchecked, and the parent matches a prefix on exact scheme and
+  host, so a bare hostname such as `api.foo.com` (the README's own example) matched no
+  URL and the cap was silently ignored. Malformed JSON was logged and the server ran
+  with no per-endpoint caps at all. The server now refuses to start
+  (`ConfigurationError`) unless the value is a JSON object whose keys are http(s) URL
+  prefixes with a non-empty lower-case host and no userinfo, query or fragment, and
+  whose values are finite numbers >= 0 (a quoted plain decimal such as `"5.00"` is still
+  accepted); duplicate keys are refused too. **Breaking** for configurations with
+  bare-hostname or upper-case-host keys, or malformed JSON. Those caps were never
+  enforced; write keys as `https://host[/path]`.
+
+### Fixed
+
+- README per-endpoint example now uses `https://api.foo.com` (#106).
+- README no longer labels gate-certificate parents "unreleased"; they shipped in
+  0.4.0 (#103).
+- The gate-expiry log-once flag is a `threading.Event` instead of a module global
+  written through `global`, which clears CodeQL `py/unused-global-variable`.
+
 ## [0.5.0] — 2026-11-29
 
 Moves to the parent's 0.15 line: the gate-certificate loader now comes from

@@ -45,6 +45,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import os
 import re
 import stat
@@ -54,7 +55,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 import httpx
 from mcp.server.mcpserver import MCPServer
@@ -103,15 +104,121 @@ _MAX_REASON = 4096
 # ---------------------------------------------------------------------------
 
 
+_PER_ENDPOINT_ENV = "PRESIDIO_X402_MCP_PER_ENDPOINT_JSON"
+
+
+def _parse_endpoint_prefix(key: str) -> str:
+    """Return *key* if the parent's prefix matcher can ever match it, else raise.
+
+    The parent compares ``(scheme, netloc)`` of the prefix and the paid URL
+    exactly. A key that is not an absolute http(s) URL (``"api.foo.com"``) has
+    an empty scheme and netloc, matches nothing, and leaves the endpoint
+    uncapped without a word. Userinfo, query and fragment are never part of a
+    prefix match, and an upper-case host never equals the lower-case host an
+    agent sends, so each of those is the same silent bypass.
+    """
+    try:
+        parts = urlsplit(key)
+        port_ok = parts.port is None or parts.port > 0
+    except ValueError as exc:
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} key {key!r} is not a valid URL; refusing to start"
+        ) from exc
+    if parts.scheme not in ("https", "http"):
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} key {key!r} must start with https:// or http:// "
+            "(a bare hostname never matches a paid URL, so its cap would be ignored); "
+            "refusing to start"
+        )
+    if not parts.hostname:
+        raise ConfigurationError(f"{_PER_ENDPOINT_ENV} key {key!r} has no host; refusing to start")
+    if parts.username is not None or parts.password is not None:
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} key {key!r} carries userinfo; refusing to start"
+        )
+    if parts.query or parts.fragment or key.rstrip().endswith(("?", "#")):
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} key {key!r} carries a query or fragment, which "
+            "prefix matching ignores; refusing to start"
+        )
+    if parts.netloc != parts.netloc.lower():
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} key {key!r} must use a lower-case host; refusing to start"
+        )
+    if not port_ok:
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} key {key!r} has an invalid port; refusing to start"
+        )
+    return key
+
+
+_DECIMAL_CAP = re.compile(r"[0-9]{1,15}(?:\.[0-9]{1,18})?")
+
+
+def _parse_endpoint_cap(key: str, value: object) -> float:
+    """Return *value* as a cap in USD, or raise for anything but a finite number >= 0.
+
+    bool is an int subclass; ``true`` as a cap of 1.0 is a typo, not a limit.
+    A quoted cap (``"5.00"``) worked before 0.5.1 and stays accepted, but only
+    as a plain decimal: ``float()`` alone would also take "nan", "1e400" or
+    " 5", and a cap that parses to something else is no cap.
+    """
+    if isinstance(value, str) and _DECIMAL_CAP.fullmatch(value):
+        value = float(value)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} cap for {key!r} must be a number; refusing to start"
+        )
+    cap = float(value)
+    if not math.isfinite(cap) or cap < 0:
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} cap for {key!r} must be finite and >= 0; refusing to start"
+        )
+    return cap
+
+
+def _per_endpoint_from_env() -> dict[str, float]:
+    """Read per-endpoint caps once, at startup, and refuse to start on any defect.
+
+    Before 0.5.1 malformed JSON was logged and the server ran with *no*
+    per-endpoint caps, and bare-hostname keys were passed through and never
+    matched. Either way the operator believed a cap was in force when none was,
+    so every defect now stops the server.
+    """
+    raw = os.getenv(_PER_ENDPOINT_ENV, "")
+    if not raw.strip():
+        return {}
+    try:
+        # NaN/Infinity are not JSON; refuse them at parse time, not later.
+        parsed = json.loads(
+            raw, parse_constant=_reject_json_constant, object_pairs_hook=_reject_duplicate_keys
+        )
+    except (json.JSONDecodeError, ValueError) as exc:
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} is not valid JSON ({type(exc).__name__}); refusing to start"
+        ) from exc
+    if not isinstance(parsed, dict):
+        raise ConfigurationError(
+            f"{_PER_ENDPOINT_ENV} must be a JSON object of {{url_prefix: usd}}; refusing to start"
+        )
+    return {_parse_endpoint_prefix(k): _parse_endpoint_cap(k, v) for k, v in parsed.items()}
+
+
+def _reject_json_constant(name: str) -> float:
+    raise ValueError(f"non-finite JSON constant {name}")
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    # json.loads keeps the last duplicate silently, so an earlier, tighter cap
+    # for the same prefix would vanish without notice.
+    keys = [k for k, _ in pairs]
+    if len(set(keys)) != len(keys):
+        raise ValueError("duplicate key")
+    return dict(pairs)
+
+
 def _policy_config_from_env() -> PolicyConfig:
-    per_endpoint_json = os.getenv("PRESIDIO_X402_MCP_PER_ENDPOINT_JSON", "")
-    per_endpoint: dict[str, float] = {}
-    if per_endpoint_json:
-        try:
-            raw = json.loads(per_endpoint_json)
-            per_endpoint = {str(k): float(v) for k, v in raw.items()}
-        except (json.JSONDecodeError, TypeError, ValueError) as exc:
-            logger.error("PRESIDIO_X402_MCP_PER_ENDPOINT_JSON ignored: %s", exc)
+    per_endpoint = _per_endpoint_from_env()
 
     def _float(name: str) -> float | None:
         raw = os.getenv(name)
@@ -376,21 +483,23 @@ def _gate_from_env() -> GateParents | None:
 
 
 _GATE: GateParents | None = _gate_from_env()
-_GATE_EXPIRY_LOGGED = False
+# Set once the gate-expiry WARNING has been logged, so a long-running server
+# does not flood the log on every record after expiry. An Event is thread-safe
+# on its own; records are emitted from worker threads.
+_GATE_EXPIRY_WARNED = threading.Event()
 
 
 def _gate_parents() -> list[str]:
     """Parents for the next record: the gate identities while they are in force."""
-    global _GATE_EXPIRY_LOGGED
     gate = _GATE
     if gate is None:
         return []
     parents = gate.current(_utcnow())
     if parents:
         return parents
-    with _ISSUED_LOCK:  # records are emitted from worker threads
-        first = not _GATE_EXPIRY_LOGGED
-        _GATE_EXPIRY_LOGGED = True
+    with _ISSUED_LOCK:  # test-and-set must be atomic so exactly one thread warns
+        first = not _GATE_EXPIRY_WARNED.is_set()
+        _GATE_EXPIRY_WARNED.set()
     if first:
         logger.warning(
             "The configured gate certificate expired at %s; records no longer name it as a "
