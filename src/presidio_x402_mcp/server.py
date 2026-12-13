@@ -159,7 +159,7 @@ def _parse_endpoint_cap(key: str, value: object) -> float:
     """Return *value* as a cap in USD, or raise for anything but a finite number >= 0.
 
     bool is an int subclass; ``true`` as a cap of 1.0 is a typo, not a limit.
-    A quoted cap (``"5.00"``) worked before 0.5.1 and stays accepted, but only
+    A quoted cap (``"5.00"``) worked before 0.6.0 and stays accepted, but only
     as a plain decimal: ``float()`` alone would also take "nan", "1e400" or
     " 5", and a cap that parses to something else is no cap.
     """
@@ -180,7 +180,7 @@ def _parse_endpoint_cap(key: str, value: object) -> float:
 def _per_endpoint_from_env() -> dict[str, float]:
     """Read per-endpoint caps once, at startup, and refuse to start on any defect.
 
-    Before 0.5.1 malformed JSON was logged and the server ran with *no*
+    Before 0.6.0 malformed JSON was logged and the server ran with *no*
     per-endpoint caps, and bare-hostname keys were passed through and never
     matched. Either way the operator believed a cap was in force when none was,
     so every defect now stops the server.
@@ -754,6 +754,13 @@ def _scan_in_process(
     # Per-call PIIFilter mirrors screening.py:25 — needed to honour the per-call
     # entity allowlist without coupling all callers to one shared filter.
     filt = PIIFilter(mode=_MODE, entities=entities, redaction_template="<{entity_type}>")
+    if filt.unsupported_entities:
+        # Regex mode cannot detect names, organisations or locations; scanning anyway
+        # would return those fields "clean" with the values still in them.
+        raise ValueError(
+            f"entities {sorted(filt.unsupported_entities)} need "
+            "PRESIDIO_X402_MCP_MODE=nlp; regex mode detects structural PII only"
+        )
     clean_url, url_hits = filt.scan_and_redact(resource_url)
     clean_desc, desc_hits = filt.scan_and_redact(description)
     clean_reason, reason_hits = filt.scan_and_redact(reason)
@@ -846,9 +853,13 @@ async def screen_payment_metadata(
 ) -> dict[str, Any]:
     """Screen x402 payment metadata for PII before signing the payment.
 
-    Call BEFORE sending the payment request. Detects emails, phone numbers,
-    SSNs, names, and other PII in the resource URL, description, and reason
-    fields and returns redacted strings plus per-field entity counts.
+    Call BEFORE sending the payment request. Detects structural PII (emails,
+    phone numbers, SSNs, credit cards, IBANs, IP addresses) in the resource URL,
+    description, and reason fields and returns redacted strings plus per-field
+    entity counts. Names, organisations and locations are detected only when the
+    server runs with PRESIDIO_X402_MCP_MODE=nlp; in regex mode, asking for one of
+    them in ``entities`` is refused with an error instead of returning a
+    "clean" result.
 
     No side effects.
 
@@ -865,7 +876,8 @@ async def screen_payment_metadata(
         description: Human-readable description (max 4096 chars).
         reason: Reason / memo string (max 4096 chars).
         entities: Optional whitelist of Presidio entity types to detect.
-            If None, all configured entities are scanned.
+            If None, all configured entities are scanned. In regex mode an
+            entity regex cannot detect (e.g. PERSON) raises ValueError.
 
     Returns:
         On success: dict with keys redacted_resource_url, redacted_description,

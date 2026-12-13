@@ -12,6 +12,25 @@ from presidio_x402_mcp.server import screen_payment_metadata
 
 class TestInProcess:
     @pytest.mark.anyio
+    async def test_regex_mode_refuses_entities_it_cannot_detect(self, monkeypatch):
+        # Regex mode cannot see names: a "clean" answer would leave Jane Doe in the URL.
+        monkeypatch.setattr(srv, "_MODE", "regex")
+        with pytest.raises(ValueError, match=r"\['PERSON'\] need PRESIDIO_X402_MCP_MODE=nlp"):
+            await screen_payment_metadata(
+                resource_url="https://api.example.com/u/Jane%20Doe",
+                entities=["EMAIL_ADDRESS", "PERSON"],
+            )
+
+    @pytest.mark.anyio
+    async def test_regex_mode_accepts_structural_entities(self, monkeypatch):
+        monkeypatch.setattr(srv, "_MODE", "regex")
+        result = await screen_payment_metadata(
+            resource_url="https://api.example.com/u/jane@example.com",
+            entities=["EMAIL_ADDRESS"],
+        )
+        assert [f["entity_type"] for f in result["entities_found"]] == ["EMAIL_ADDRESS"]
+
+    @pytest.mark.anyio
     async def test_clean_payload_returns_no_findings(self):
         result = await screen_payment_metadata(
             resource_url="https://api.example.com/v1/data",

@@ -1093,7 +1093,7 @@ crypto = [
 
 [[package]]
 name = "presidio-hardened-x402"
-version = "0.15.1"
+version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1107,9 +1107,9 @@ dependencies = [
     { name = "setuptools" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/16/79/b5a9465f560a0b0060b4dd787664d5d5ed02ea0431054ad0d0c1255ec49e/presidio_hardened_x402-0.15.1.tar.gz", hash = "sha256:1845fdc242359308fcd9a6355817020f05661969b661d4ededa725f6a801a304", size = 641245, upload-time = "2026-11-29T17:23:02.71Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/63/4e/b55123d1180bff4014c03107cb79772ce92336e773255ce049c000cc793f/presidio_hardened_x402-0.17.0.tar.gz", hash = "sha256:5bf4926bcda2a6a30983ac1437199bf3940431580ff381d698a85e602bb5831b", size = 1142878, upload-time = "2026-12-13T18:23:38.194Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4b/14/4fa7b2a8a0106ddad6137a191325478cde2dbfddee91d56b95f598f76914/presidio_hardened_x402-0.15.1-py3-none-any.whl", hash = "sha256:1a2fc2e9e6e352f5c52d0a36297ce6db1220a4fb84c4e41a9f28b2626645b592", size = 187698, upload-time = "2026-11-29T17:23:01.007Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/0c/26a897824b2a4800c22bfd0c4af50b1217cbd1691b69819b816437ed5c9c/presidio_hardened_x402-0.17.0-py3-none-any.whl", hash = "sha256:236d0c72429c565022f7213c56a76a212c7723f25b8aded268e58d68563c9889", size = 222356, upload-time = "2026-12-13T18:23:36.833Z" },
 ]
 
 [package.optional-dependencies]
@@ -1125,7 +1125,7 @@ redis = [
 
 [[package]]
 name = "presidio-hardened-x402-mcp"
-version = "0.5.1"
+version = "0.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
@@ -1160,10 +1160,10 @@ requires-dist = [
     { name = "atheris", marker = "extra == 'fuzz'", specifier = ">=3.0" },
     { name = "httpx", specifier = ">=0.27,<1.0.0" },
     { name = "mcp", extras = ["cli"], specifier = ">=2.2.0,<3.0.0" },
-    { name = "presidio-hardened-x402", specifier = ">=0.15.0,<0.16.0" },
-    { name = "presidio-hardened-x402", extras = ["gate"], marker = "extra == 'gate'", specifier = ">=0.15.0,<0.16.0" },
-    { name = "presidio-hardened-x402", extras = ["nlp"], marker = "extra == 'nlp'", specifier = ">=0.15.0,<0.16.0" },
-    { name = "presidio-hardened-x402", extras = ["redis"], marker = "extra == 'redis'", specifier = ">=0.15.0,<0.16.0" },
+    { name = "presidio-hardened-x402", specifier = ">=0.17.0,<0.18.0" },
+    { name = "presidio-hardened-x402", extras = ["gate"], marker = "extra == 'gate'", specifier = ">=0.17.0,<0.18.0" },
+    { name = "presidio-hardened-x402", extras = ["nlp"], marker = "extra == 'nlp'", specifier = ">=0.17.0,<0.18.0" },
+    { name = "presidio-hardened-x402", extras = ["redis"], marker = "extra == 'redis'", specifier = ">=0.17.0,<0.18.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.1.1" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7.1.0" },
     { name = "respx", marker = "extra == 'dev'", specifier = ">=0.23.1" },

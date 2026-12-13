@@ -125,5 +125,5 @@ class TestAccepted:
 
 
 def test_quoted_plain_decimal_cap_is_still_accepted(monkeypatch):
-    """Configs written before 0.5.1 with quoted caps keep working."""
+    """Configs written before 0.6.0 with quoted caps keep working."""
     assert _load(monkeypatch, '{"https://api.foo.com": "5.00"}') == {"https://api.foo.com": 5.0}
