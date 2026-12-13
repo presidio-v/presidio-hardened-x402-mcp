@@ -4,7 +4,8 @@
 
 | Version | Supported |
 |---------|-----------|
-| 0.5.x   | ✓ (current; parent 0.15.x) |
+| 0.6.x   | ✓ (current; parent 0.17.x) |
+| 0.5.x   | security fixes only (parent 0.15.x; 0.5.0 is the last published 0.5 release) |
 | 0.4.x   | security fixes only (parent 0.14.x) |
 | 0.3.x   | security fixes only (last line supporting Python 3.10) |
 | 0.2.x   | security fixes only |

@@ -2,7 +2,7 @@
 
 Requirements, feature deliberation, and versioning rationale for the MCP server that exposes [`presidio-hardened-x402`](https://github.com/presidio-v/presidio-hardened-x402) library capabilities to autonomous agents over the Model Context Protocol.
 
-This package is a **thin MCP adapter**. All security primitives live in the parent library; this document specifies how selected primitives are made available over stdio MCP transport. Version `0.5.0` is pinned to parent `presidio-hardened-x402>=0.15.0,<0.16.0` (Python 3.11 line; `NOT_EVALUATED` arrived in 0.13.0) and takes the gate-certificate loader from `presidio_x402.gate`; it keeps the original three-tool MCP surface, adds signed `payment-decision@1` emission from those tools, and does not expose the parent v0.7.0 SLO-payment broker as an MCP tool.
+This package is a **thin MCP adapter**. All security primitives live in the parent library; this document specifies how selected primitives are made available over stdio MCP transport. Version `0.6.0` is pinned to parent `presidio-hardened-x402>=0.17.0,<0.18.0` (Python 3.11 line; `NOT_EVALUATED` arrived in 0.13.0, the gate loader in 0.15.0, regex mode's `unsupported_entities` in 0.16.0) and takes the gate-certificate loader from `presidio_x402.gate`; it keeps the original three-tool MCP surface, adds signed `payment-decision@1` emission from those tools, and does not expose the parent v0.7.0 SLO-payment broker as an MCP tool.
 
 ---
 
@@ -84,6 +84,12 @@ Decision 2026-10-27 (#82), reversing the 0.3.0 "no `parents`" line: agents pay t
 - [x] **Identity.** ADR-0006: `certificate_content_hash`, pinned in tests to presidio-evidence `vectors/gate-certificate/valid-certificate.json`. Passed as `parents=` to the parent's `build_payment_decision_content`, so it lands in the top-level `parents` and `provenance.parents`.
 - [x] **Expiry while running.** The earliest `not_after` is re-checked per record; past it the record is emitted without `parents` and one WARNING is logged. Emission never changes a gate's answer (0.3.0 rule).
 - [x] **Tests.** Records from all three tools verify with `verify_decision_ref` and carry the identity; refusal cases (tampered, expired, untrusted, not OPEN, unreadable/oversized/non-JSON, bad trust store, extra missing); expiry mid-run. CI installs `[gate]`.
+
+## v0.6.0 Requirements (parent 0.17 line)
+
+- [x] **Parent floor 0.17.0** (`>=0.17.0,<0.18.0`), enforced by `tests/test_parent_compatibility.py`: canonical endpoint keys and refund-once spend handling for the policy tools.
+- [x] **No silent gaps in screening.** In regex mode, `screen_payment_metadata` refuses (`ValueError`) any requested entity the parent's `PIIFilter` reports in `unsupported_entities` (names, organisations, locations), instead of returning the field clean. The tool description names the modes honestly. Test: `test_regex_mode_refuses_entities_it_cannot_detect`.
+- [x] **Per-endpoint caps fail closed at startup** (#106, prepared as 0.5.1, ships in 0.6.0): unmatchable keys and malformed caps stop the server.
 
 ---
 
