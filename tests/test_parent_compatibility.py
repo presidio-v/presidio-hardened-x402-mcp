@@ -13,8 +13,11 @@ def _minor_tuple(raw: str) -> tuple[int, int, int]:
 
 
 def test_parent_library_is_within_supported_range():
-    """The floor is 0.15.0, the first parent that ships ``presidio_x402.gate``, which
-    the server uses for gate-certificate parents. It is on the parent's Python 3.11 line
+    """The floor is 0.17.0: its canonical endpoint keys and refund-once spend handling
+    back the policy tools, and its ``PIIFilter.unsupported_entities`` lets
+    ``screen_payment_metadata`` refuse entities regex mode cannot detect. 0.15.0 was
+    the first parent that ships ``presidio_x402.gate``, which the server uses for
+    gate-certificate parents. It is on the parent's Python 3.11 line
     (this package requires 3.11 too). Signed decision records also need 0.13.0's
     NOT_EVALUATED control verdict, and the
     0.11.1 fix below stays a floor.
@@ -26,7 +29,7 @@ def test_parent_library_is_within_supported_range():
     bypass. Do not lower this floor.
     """
     parent_version = _minor_tuple(version("presidio-hardened-x402"))
-    assert (0, 15, 0) <= parent_version < (0, 16, 0)
+    assert (0, 17, 0) <= parent_version < (0, 18, 0)
 
 
 def test_parent_symbols_are_importable():

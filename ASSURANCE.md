@@ -95,7 +95,7 @@ a security property.
 | Hard-coded / exposed secrets (CWE-798, CWE-532) | Secrets come from the environment, never from source; Gitleaks scans the full history on every push and pull request. Diagnostics go to stderr and do not log key material. |
 | Insecure network / SSRF (CWE-319, CWE-295) | `https` is required on the only outbound endpoint, with certificate verification on by default and request timeouts set. Loopback is the sole documented exception, and matching is on the parsed hostname so prefix tricks such as `localhost.evil.example.com` are refused. |
 | Unsafe deserialization (CWE-502) | Only `json` is used — never `pickle`, `yaml.load`, or `eval`. Malformed policy JSON is caught and degraded. Fuzzed alongside the URL validator. |
-| Vulnerable dependencies (CWE-1104) | `pip-audit` runs in CI; Dependabot watches both pip and GitHub Actions; the parent library carries a **lower bound of 0.11.1**, chosen because earlier releases contained a redaction bypass. |
+| Vulnerable dependencies (CWE-1104) | `pip-audit` runs in CI; Dependabot watches both pip and GitHub Actions; the parent library carries a **lower bound of 0.17.0** (`>=0.17.0,<0.18.0`): 0.11.1 closed a redaction bypass, 0.15.0 ships the gate verifier, and 0.17.0 the payment-integrity fixes and the regex-mode entity refusal this server relies on. |
 
 These classes are checked continuously on every push and pull request by
 **CodeQL** (`security-and-quality` queries, results uploaded to GitHub code

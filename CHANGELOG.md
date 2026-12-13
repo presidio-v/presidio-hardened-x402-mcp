@@ -8,12 +8,23 @@ versioning follows [SemVer](https://semver.org/).
 
 Nothing yet.
 
-## [0.5.1] — UNRELEASED
+## [0.6.0] — UNRELEASED
 
-Patch release independent of the parent library; the dependency stays
-`presidio-hardened-x402>=0.15.0,<0.16.0`.
+The parent library moves to `presidio-hardened-x402>=0.17.0,<0.18.0` (was
+`>=0.15.0,<0.16.0`). This release also carries the fixes prepared as 0.5.1,
+which was never published.
 
 ### Security
+
+- **`screen_payment_metadata` refuses entities regex mode cannot detect.** With the
+  default `PRESIDIO_X402_MCP_MODE=regex`, asking for `PERSON`, `LOCATION` or another
+  NER-only entity returned the field as clean with the value still in it. It now raises
+  `ValueError` naming the entities and `PRESIDIO_X402_MCP_MODE=nlp`. The tool's
+  description no longer claims it detects names in regex mode.
+- **Parent floor 0.17.0.** The policy and replay tools inherit 0.17.0's canonical
+  endpoint keys, refund-once spend handling and the parent's other payment-integrity
+  fixes; 0.16.0 brought spec-conformant offer parsing and regex mode's
+  `unsupported_entities`, which the refusal above relies on.
 
 - **`PRESIDIO_X402_MCP_PER_ENDPOINT_JSON` fails closed at startup (#106).** Keys were
   passed to the parent unchecked, and the parent matches a prefix on exact scheme and
