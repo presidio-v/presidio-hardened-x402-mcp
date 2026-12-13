@@ -8,7 +8,7 @@ versioning follows [SemVer](https://semver.org/).
 
 Nothing yet.
 
-## [0.6.0] — UNRELEASED
+## [0.6.0] — 2026-12-13
 
 The parent library moves to `presidio-hardened-x402>=0.17.0,<0.18.0` (was
 `>=0.15.0,<0.16.0`). This release also carries the fixes prepared as 0.5.1,
