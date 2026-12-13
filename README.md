@@ -295,8 +295,9 @@ The controls measured for it, and any open gaps, are its row in the
   remaining findings in [`SECURITY-AUDIT.md`](SECURITY-AUDIT.md).
 - **Next** — hash-pinned CI dependencies, ideally as a family-wide change rather than in
   this repo alone.
-- **Later** *(under evaluation)* — signed releases with build provenance; tracking
-  the MCP specification as it stabilises; exposing the parent library's
+- **Delivered** — signed release tags verified in the release workflow, and build
+  provenance signed only after the founder approves the release.
+- **Later** *(under evaluation)* — tracking the MCP specification as it stabilises; exposing the parent library's
   `capability-grant@1` enforcement as a fourth tool, if agent demand justifies the
   added surface.
 
